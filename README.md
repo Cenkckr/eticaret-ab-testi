@@ -1,6 +1,12 @@
 # E-Ticaret / Dijital Ürün Analitiği, Cohort & A/B Test Karar Platformu
 
+[![CI](https://github.com/Cenkckr/eticaret-ab-testi/actions/workflows/ci.yml/badge.svg)](https://github.com/Cenkckr/eticaret-ab-testi/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
+![SQL](https://img.shields.io/badge/SQL-PostgreSQL%2016%20%7C%20SQLite%203.49-336791?logo=postgresql&logoColor=white)
+
 Gerçek açık veri setleri üzerinde **çift motorlu SQL** (PostgreSQL 16 üretim şeması + SQLite 3.49 yerel çalıştırma) ile RFM, Cohort Retention, ARPU/LTV analizi ve **güç analizi, SRM, frekansçı testler, Bayesian Beta-Binomial, CUPED varyans azaltma ve O'Brien-Fleming ardışık izleme** içeren uçtan uca, tekrarlanabilir A/B test karar platformu.
+
+> **Canlı Etkileşimli Dashboard (GitHub Pages):** https://cenkckr.github.io/eticaret-ab-testi/ *(Repo ayarlarında `Settings -> Pages -> Source: GitHub Actions` etkinleştirildiğinde otomatik yayınlanır)*
 
 ---
 
@@ -78,15 +84,23 @@ python -m venv --system-site-packages .venv
 # Önbelleklenmiş veri ile hızlı tekrar çalıştırma
 .\.venv\Scripts\python.exe -m src.run_pipeline --skip-download
 
-# 3. Otomatik testler ve kod kalite denetimi
+# 3. Otomatik testler (birim + SQLite + gerçek veri regresyon) ve kod kalite denetimi
 .\.venv\Scripts\pytest.exe -v
 .\.venv\Scripts\ruff.exe check src tests
 
-# 4. Opsiyonel: Canlı PostgreSQL 16 (Docker daemon açıkken)
+# Yalnızca birim + SQLite testleri (ham veri olmadan CI ortamı gibi)
+.\.venv\Scripts\pytest.exe -v -m "not real_data and not postgres"
+
+# 4. Canlı PostgreSQL 16 ↔ SQLite 3.49 parite testi (Docker veya GitHub Actions CI)
 docker compose up -d
+$env:POSTGRES_DSN="postgresql://analytics:analytics_local@localhost:5432/abtest_analytics"
+.\.venv\Scripts\pytest.exe -v -m postgres
 ```
 
-**Ölçülmeyen Ortam Adımları:** Canlı PostgreSQL container testi (`Docker daemon kapalı`), R çapraz doğrulama betiği (`r_validation/ab_validation.R`, `Rscript` kurulu değil) ve manuel Power BI Desktop `.pbix` ekran görüntüsü bu ortamda **`ölçülmedi`**.
+**CI & Ölçülmeyen Yerel Adımlar:**
+- **GitHub Actions CI (`.github/workflows/ci.yml`):** Her push/PR'da `ruff`, birim/SQLite testleri ve canlı `postgres:16-alpine` ↔ SQLite parite testi otomatik çalışır.
+- **GitHub Pages (`.github/workflows/pages.yml`):** `dashboards/interactive_dashboard.html` ve grafik varlıklarını yayınlar.
+- **Yerelde Ölçülmeyenler:** Canlı PostgreSQL container testi (`Docker daemon kapalı`), R çapraz doğrulama betiği (`r_validation/ab_validation.R`, `Rscript` kurulu değil) ve manuel Power BI Desktop `.pbix` ekran görüntüsü bu yerel ortamda **`ölçülmedi`**.
 
 ---
 
@@ -126,9 +140,14 @@ abtest/
 │   ├── executive_summary.md       # Tek sayfalık iş birimi karar özeti
 │   └── PROGRESS.md                # Kilometre taşı günlüğü
 ├── tests/
-│   ├── test_ab_engine.py          # A/B motoru birim testleri
-│   ├── test_funnel_metrics.py     # Huni & Pareto testleri
-│   └── test_sql_cohort_rfm.py     # SQLite RFM/Cohort/Funnel entegrasyon testleri
+│   ├── test_ab_engine.py            # A/B motoru birim testleri
+│   ├── test_funnel_metrics.py       # Huni & Pareto testleri
+│   ├── test_sql_cohort_rfm.py       # SQLite RFM/Cohort/Funnel entegrasyon testleri
+│   ├── test_real_data_regression.py # 3 gerçek açık veri seti üzerinde regresyon testleri
+│   └── test_postgres_parity.py      # PostgreSQL 16 ↔ SQLite 3.49 parite testleri (CI/Docker)
+├── .github/workflows/
+│   ├── ci.yml                       # Ruff + birim testleri + canlı PostgreSQL 16 CI
+│   └── pages.yml                    # GitHub Pages dashboard dağıtımı
 ├── docker-compose.yml             # PostgreSQL 16-alpine servisi
 ├── pyproject.toml                 # pytest ve ruff ayarları
 └── requirements.txt

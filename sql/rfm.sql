@@ -15,13 +15,13 @@ WITH valid_orders AS (
       AND order_revenue > 0
 ),
 snapshot_ref AS (
-    SELECT MAX(invoice_date)::DATE + INTERVAL '1 day' AS snapshot_date
+    SELECT (MAX(invoice_date)::DATE + 1) AS snapshot_date
     FROM valid_orders
 ),
 rfm_base AS (
     SELECT
         o.customer_id,
-        EXTRACT(DAY FROM (s.snapshot_date - MAX(o.invoice_date)))::INTEGER AS recency_days,
+        (s.snapshot_date - MAX(o.invoice_date)::DATE)::INTEGER AS recency_days,
         COUNT(DISTINCT o.invoice_no)::INTEGER AS frequency,
         ROUND(SUM(o.order_revenue)::NUMERIC, 2) AS monetary,
         ROUND((SUM(o.order_revenue) / COUNT(DISTINCT o.invoice_no))::NUMERIC, 2) AS avg_order_value,

@@ -36,3 +36,16 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
   - Kullanıcı onayıyla `CONST.md` değişmez mimari kurallar (Anti-Halüsinasyon, SRM kalkanı, veri gizliliği, çift motorlu SQL tutarlılığı) ve istatistiksel sabitlerle (`DEFAULT_ALPHA=0.05`, `DEFAULT_POWER=0.80`, `SRM_ALPHA=0.001`, `RANDOM_SEED=42`, `BOOTSTRAP_ITERATIONS=5000`, `BAYESIAN_DRAWS=50000`, `DEFAULT_ROPE=0.001`, ürün dışı stok kodları) dolduruldu.
   - `.gitignore` içine `data/processed/*.json` eklendi.
   - `Cenkckr/eticaret-ab-testi` public GitHub reposu oluşturma ve push adımı başlatıldı.
+
+## [2026-12-28 20:03] — CV/Portföy Hazırlaştırma (Regresyon Testleri, PostgreSQL CI Paritesi & GitHub Pages)
+- **Durum:** Tamamlandı
+- **Kapsam & Değişen Dosyalar:**
+  - Test & Markerlar: `pyproject.toml` (`real_data` ve `postgres` işaretleri, varsayılan `-m 'not postgres'`), `tests/test_real_data_regression.py` (3 gerçek açık veri seti + CUPED + `analysis_results.json` doğrulaması), `tests/test_postgres_parity.py` (canlı PostgreSQL 16 ↔ SQLite 3.49 parite testi).
+  - SQL Parite Düzeltmeleri: `sql/rfm.sql` (gün farkı hesabı `(s.snapshot_date - MAX(o.invoice_date)::DATE)::INTEGER` ve `MAX(invoice_date)::DATE + 1`), `sql/funnel_kpi.sql` (deterministik `, customer_id ASC` tie-breaker).
+  - CI & Dağıtım: `.github/workflows/ci.yml` (`ruff`, birim/SQLite testleri ve `postgres:16-alpine` parite işi), `.github/workflows/pages.yml` (`dashboards/` → GitHub Pages).
+  - Vitrin Temizliği: `03_eticaret_cohort_ab_test_platformu_prompt.txt` kaldırıldı; `README.md` rozetler, canlı dashboard linki ve güncel test komutlarıyla yenilendi.
+- **Doğrulama:**
+  - `pytest -v` → `21 passed, 1 deselected in 2.67s`
+  - `pytest -v -m "not real_data and not postgres"` → `16 passed, 6 deselected in 1.46s`
+  - `ruff check src tests` → `All checks passed!`
+- **Ölçülmeyenler (Yerel):** Canlı PostgreSQL 16 parite testi (Docker daemon kapalı, `psycopg` kurulu değil — GitHub Actions CI'da çalışacak), YAML `pyyaml` doğrulaması (`yaml` modülü `.venv` içinde kurulu değil), R çapraz doğrulaması (`Rscript` kurulu değil).

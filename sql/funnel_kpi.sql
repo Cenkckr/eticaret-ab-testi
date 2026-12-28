@@ -18,8 +18,8 @@ ranked AS (
         customer_id,
         order_count,
         total_revenue,
-        NTILE(5) OVER (ORDER BY total_revenue DESC) AS spend_quintile,
-        NTILE(10) OVER (ORDER BY total_revenue DESC) AS spend_decile
+        NTILE(5) OVER (ORDER BY total_revenue DESC, customer_id ASC) AS spend_quintile,
+        NTILE(10) OVER (ORDER BY total_revenue DESC, customer_id ASC) AS spend_decile
     FROM customer_stats
 )
 SELECT

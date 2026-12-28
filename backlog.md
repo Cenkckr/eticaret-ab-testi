@@ -9,8 +9,8 @@
 ## 🚀 Aktif / Yürütülen Görev (In Progress)
 *(Şu an üzerinde çalışılan tek odak görevi)*
 
-- **Aktif Görev:** Yok (v1.0 tamamlandı, `CONST.md` sabitleri işlendi ve GitHub'a yayınlanıyor).
-- **Sonraki Odak:** İsteğe bağlı: Docker açıldığında canlı PostgreSQL 16 ve `Rscript` kurulduğunda R çapraz doğrulaması.
+- **Aktif Görev:** Yok (CV/portföy hazırlaştırma: gerçek veri regresyon testleri, PostgreSQL CI parite testi, GitHub Pages ve repo vitrin temizliği tamamlandı).
+- **Sonraki Odak:** Kullanıcı onayıyla GitHub'a `git push`, GitHub Pages etkinleştirme (`Settings -> Pages -> Source: GitHub Actions`) ve isteğe bağlı yerel PostgreSQL/R doğrulaması.
 
 ---
 
@@ -42,6 +42,7 @@
 ## ✅ Tamamlanan Görevler Arşivi (Done)
 *(Yalnızca son 8 görev — detaylar ve eskiler `reports/PROGRESS.md` içinde)*
 
+- [x] **[2026-12-28 20:03] CV/Portföy Hazırlaştırma (Regresyon Testi, PostgreSQL CI Parite, GitHub Pages & Vitrin Temizliği):** `tests/test_real_data_regression.py` (`5` gerçek veri testi), `sql/rfm.sql` & `sql/funnel_kpi.sql` parite düzeltmeleri, `tests/test_postgres_parity.py`, `.github/workflows/{ci,pages}.yml`, ham prompt dosyasının kaldırılması ve `README.md` rozet/canlı link güncellemeleri tamamlandı (`21 passed, 1 deselected`, `ruff` temiz).
 - [x] **[2026-12-28 20:00] `CONST.md` sabitleri & GitHub yayını:** Değişmez mimari kurallar ve istatistiksel sabitler `CONST.md` içine işlendi, `.gitignore` (`data/processed/*.json`) temizlendi ve `Cenkckr/eticaret-ab-testi` reposuna push hazırlığı tamamlandı.
 - [x] **[2026-12-28 19:57] Uçtan uca E-Ticaret Analitik, Cohort & A/B Platformu v1.0:** Çift motorlu SQL (PostgreSQL 16 + SQLite 3.49), `src/` Python motoru (Bayesian, CUPED, O'Brien-Fleming, BH/Holm/Bonferroni), 3 gerçek açık veri seti çalıştırması, 6 PNG grafik, etkileşimli HTML dashboard, çalıştırılmış notebook, DAX rehberi, `reports/executive_summary.md`, `README.md` ve `16/16` pytest + ruff geçişi.
 - [x] **[2026-12-28 19:45] Proje başlangıç kurulumu:** `AGENTS.md` (SSOT), `GEMINI.md`/`CLAUDE.md` yönlendiricileri, `CONST.md`, `notes.md`, `backlog.md`, `backlog-log.md`, `reports/` ve yerel Git deposu oluşturuldu.

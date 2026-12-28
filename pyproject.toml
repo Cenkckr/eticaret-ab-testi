@@ -7,7 +7,11 @@ requires-python = ">=3.11"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra"
+addopts = "-ra -m 'not postgres'"
+markers = [
+    "real_data: tests validating real downloaded open datasets in data/raw/",
+    "postgres: integration tests comparing PostgreSQL 16 vs SQLite 3.49 (requires POSTGRES_DSN)",
+]
 
 [tool.ruff]
 line-length = 100
