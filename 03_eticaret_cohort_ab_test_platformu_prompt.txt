@@ -1,0 +1,48 @@
+====================================================================
+PROJE 3 PROMPTU — E-TİCARET / DİJİTAL ÜRÜN ANALİTİĞİ, COHORT VE A/B TEST KARAR PLATFORMU
+(E-Commerce / Digital Product Analytics, Cohort & A/B Testing Decision Platform)
+====================================================================
+
+Aşağıdaki proje gereksinimlerini uçtan uca, istatistiksel açıdan titiz, tekrarlanabilir ve işe alımcı kalitesinde bir GitHub portföy projesi olarak sıfırdan oluştur.
+
+1. PROJE AMACI VE ROL BAĞLAMI
+- Bu proje; ürün analitiği, CRM, pazarlama analitiği ve oyun/monetizasyon ekiplerine yönelik SQL tabanlı RFM/cohort/retention analizi ile güç analizi ve hipotez testi içeren modüler bir A/B test karar platformudur.
+- Hedef roller: product_marketing_crm, data_analyst, data_scientist, gaming_monetization_analytics, revenue_pricing_strategy.
+- Kapatılan eksik yetkinlikler: A/B Testing, KPI, Dashboard, Reporting, PostgreSQL, R, Git.
+
+2. TEKNOLOJİ YIĞINI VE VERİ SETİ
+- Teknoloji Yığını: SQL (PostgreSQL; yerel test için SQLite fallback opsiyonel), Python (Pandas, NumPy, SciPy, Statsmodels, Matplotlib), Power BI / Tableau Public, Git/GitHub.
+- Önerilen Açık Veri Seti: Açık e-ticaret sipariş/kullanıcı etkinliği veri seti (ör. Olist Brazilian E-Commerce, Online Retail veya Cookie Cats A/B testing dataset).
+
+3. REPO / KLASÖR MİMARİSİ
+product-analytics-cohort-ab-platform/
+├── data/                    # Ham / örnek veri (büyük dosyalar .gitignore'da)
+├── sql/
+│   ├── schema.sql           # Kullanıcı, sipariş ve etkinlik tabloları
+│   ├── rfm.sql              # Recency, Frequency, Monetary müşteri segmentasyonu
+│   └── cohort.sql           # Aylık cohort, retention, ARPU ve LTV sorguları
+├── notebooks/
+│   └── ab_test_framework.ipynb # Güç analizi, SRM kontrolü, hipotez testi ve güven aralığı
+├── src/
+│   ├── ab_engine.py         # Yeniden kullanılabilir A/B test istatistik modülü
+│   └── funnel_metrics.py    # Dönüşüm hunisi ve segment KPI hesaplayıcısı
+├── dashboards/              # Power BI / Tableau ekran görüntüleri ve ölçü dokümantasyonu
+├── reports/
+│   └── executive_summary.md # İş birimine yönelik tek sayfalık karar özeti
+├── tests/                   # RFM, cohort ve A/B test istatistik doğrulama testleri
+├── requirements.txt
+└── README.md
+
+4. UYGULAMA FAZLARI VE DOĞRULAMA KRİTERLERİ
+- Faz 1 (SQL KPI & Cohort): PostgreSQL üzerinde Retention, ARPU, LTV ve RFM müşteri segmentasyonu sorgularını oluştur ve gerçek veriyle doğrula.
+- Faz 2 (A/B Test Motoru): Güç analizi (power analysis), Sample Ratio Mismatch (SRM) kontrolü, p-değeri, güven aralığı ve çoklu test düzeltmesi (Bonferroni/BH) içeren modüler Python A/B test çerçevesini yaz.
+- Faz 3 (Görselleştirme): Ürün/büyüme ekipleri için dönüşüm hunisi ve segment KPI dashboard'unu (Tableau Public veya Power BI) hazırla.
+- Faz 4 (Karar Raporu & Test): İş birimine yönelik tek sayfalık yönetici özeti, birim testleri ve tekrar üretilebilir GitHub README dokümantasyonu ekle.
+
+5. DOĞRULUK / ANTİ-HALÜSİNASYON KURALI
+- Hiçbir dönüşüm artışı, p-değeri, LTV veya kullanıcı sayısı uydurma; yalnızca gerçekten çalıştırdığın analizlerin çıktılarını yaz.
+- Ölçülmemiş her değer açıkça "ölçülmedi" olarak bırakılmalıdır.
+- README.md mutlaka şu 6 başlığı içermeli: Problem Tanımı ve İş Amacı, Veri Seti ve EDA, SQL RFM/Cohort ve A/B Metodolojisi, Dashboard Görselleri, Kurulum & Tek Komut Çalıştırma, Proje Yapısı.
+
+6. PROJE GERÇEKTEN TAMAMLANIP GITHUB'A YÜKLENDİĞİNDE CV-BOT'A EKLEME KOMUTU
+python scripts/suggest_projects.py --add-completed --title-tr "E-Ticaret / Dijital Ürün Analitiği, Cohort ve A/B Test Karar Platformu" --title-en "E-Commerce / Digital Product Analytics, Cohort & A/B Testing Decision Platform" --date "2027" --bullets-tr "GERCEK_MADDE_1||GERCEK_MADDE_2" --bullets-en "ACTUAL_BULLET_1||ACTUAL_BULLET_2" --github-url "https://github.com/KULLANICI/REPO" --skills "PostgreSQL,DAX" --render
