@@ -8,7 +8,7 @@
 
 ## 1. Proje Özeti
 
-<Projenin amacını, teknoloji yığınını ve ana giriş noktasını 1 kısa paragrafta özetle.>
+E-Ticaret / Dijital Ürün Analitiği, Cohort ve A/B Test Karar Platformu. Gerçek açık veri setleri (UCI Online Retail, Cookie Cats, E-Commerce Landing Page `ab_data`) üzerinde **çift motorlu SQL** (PostgreSQL 16 üretim şeması + SQLite 3.49 yerel doğrulama) ile RFM, Cohort, Retention, ARPU ve LTV analizi; Python (`pandas`, `numpy`, `scipy`, `statsmodels`, `matplotlib`) ile güç analizi, SRM, frekansçı (Z-test, Welch, Mann-Whitney, Bootstrap), **Bayesian Beta-Binomial**, **CUPED** varyans azaltma, **O'Brien-Fleming** ardışık test ve çoklu test düzeltmesi (Bonferroni/Holm/BH) sunar. Ana giriş noktası: `python -m src.run_pipeline`.
 
 ---
 
@@ -16,12 +16,13 @@
 
 Ajanlar aşağıdaki doğrulama ve geliştirme komutlarını kullanıcı onayı sormadan çalıştırabilir:
 
-- **install:** `<ör. pnpm install / pip install -e .>`
-- **dev:** `<ör. pnpm dev>`
-- **test:** `<ör. pnpm test / pytest>`
-- **typecheck:** `<ör. pnpm tsc --noEmit / mypy .>`
-- **lint:** `<ör. pnpm lint / ruff check .>`
-- **build:** `<ör. pnpm build>`
+- **install:** `python -m venv --system-site-packages .venv && .\.venv\Scripts\python.exe -m pip install pytest ruff`
+- **dev:** `.\.venv\Scripts\python.exe -m src.run_pipeline`
+- **dev (cached):** `.\.venv\Scripts\python.exe -m src.run_pipeline --skip-download`
+- **test:** `.\.venv\Scripts\pytest.exe -v`
+- **typecheck:** `ölçülmedi (mypy kurulu değil)`
+- **lint:** `.\.venv\Scripts\ruff.exe check src tests`
+- **build:** `.\.venv\Scripts\python.exe -m src.run_pipeline --skip-download`
 
 ---
 
@@ -38,9 +39,12 @@ Ajanlar aşağıdaki doğrulama ve geliştirme komutlarını kullanıcı onayı 
 
 Paralel çalışmada her worker yalnızca atandığı kulvara yazar:
 
-- `<ör. src/api/>` → `@api`
-- `<ör. src/ui/>` → `@ui`
-- `<ör. tests/>` → `@tests`
+- `sql/` & `sql/sqlite/` → `@data` (PostgreSQL üretim & SQLite yerel analitik sorguları)
+- `src/` → `@analytics` (Veri yükleyici, A/B motoru, cohort/RFM, huni, görselleştirme ve pipeline)
+- `dashboards/` → `@bi` (Grafik varlıkları, etkileşimli HTML dashboard ve Power BI DAX dokümantasyonu)
+- `r_validation/` → `@stats` (R çapraz doğrulama betiği)
+- `tests/` → `@tests` (Birim ve entegrasyon testleri)
+- `reports/` → `@docs` (Yönetici özeti, JSON çıktıları ve PROGRESS günlüğü)
 - **Korumalı Yollar:** `CONST.md`, `.env*`, `auth/`, `billing/`, `migrations/` ve altyapı/CI dosyaları `@verifier` veya kullanıcı onayı olmadan değiştirilemez.
 
 ---

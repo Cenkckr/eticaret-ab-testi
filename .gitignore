@@ -51,3 +51,14 @@ build/
 # Ajan Çalışma Logu (İsteğe bağlı: yerelde tutulmak istenirse)
 # ==============================================================================
 # backlog-log.md
+
+# ==============================================================================
+# Veri Setleri ve Büyük Üretilmiş Çıktılar (ham veri git'e eklenmez)
+# ==============================================================================
+data/raw/
+data/processed/*.db
+data/processed/*.sqlite
+data/processed/*.parquet
+data/processed/*.xlsx
+data/processed/*.csv
+data/processed/bi_exports/*.csv

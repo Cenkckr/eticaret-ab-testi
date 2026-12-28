@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Ticaret Analitik, Cohort & A/B Test Karar Platformu</title>
+  <style>
+    :root {
+      --navy: #1f4e79;
+      --teal: #1b7f79;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --red: #dc2626;
+      --orange: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #102a43 0%, #1f4e79 65%, #1b7f79 100%);
+      color: #fff; padding: 24px 32px; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0 0 6px 0; font-size: 22px; }
+    header p { margin: 0; opacity: 0.88; font-size: 13.5px; }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 32px;
+      background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
+    }
+    .tab-btn {
+      border: 1px solid var(--border); background: #f8fafc; color: var(--text);
+      padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    main { max-width: 1320px; margin: 22px auto; padding: 0 24px 48px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 24px; font-weight: 700; color: var(--navy); margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin: 0 0 12px 0; font-size: 16.5px; color: var(--navy); }
+    .chart-img { width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f1f5f9; font-weight: 600; cursor: pointer; user-select: none; }
+    tr:hover td { background: #f8fafc; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    }
+    .badge-red { background: #fee2e2; color: var(--red); }
+    .badge-green { background: #dcfce7; color: var(--green); }
+    .badge-orange { background: #fef3c7; color: var(--orange); }
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .calc-grid label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .calc-grid input {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px;
+    }
+    footer { text-align: center; font-size: 12px; color: var(--muted); padding: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>E-Ticaret / Dijital Ürün Analitiği, Cohort &amp; A/B Test Karar Platformu</h1>
+    <p id="header-sub">Gerçek açık veri çıktıları — reports/analysis_results.json ile otomatik üretildi</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="overview">Genel Bakış</button>
+    <button class="tab-btn" data-tab="cohort">Cohort &amp; LTV</button>
+    <button class="tab-btn" data-tab="rfm">RFM &amp; CRM Playbook</button>
+    <button class="tab-btn" data-tab="cc">Cookie Cats A/B</button>
+    <button class="tab-btn" data-tab="ecom">E-Ticaret A/B &amp; Peeking</button>
+    <button class="tab-btn" data-tab="cuped">CUPED &amp; Güç Hesaplayıcı</button>
+  </nav>
+
+  <main>
+    <section id="tab-overview" class="panel active">
+      <div class="kpi-grid" id="overview-kpis"></div>
+      <div class="card">
+        <h2>Karar Özeti (Tüm Deneyler)</h2>
+        <table>
+          <thead><tr><th>Deney</th><th>Birincil Metrik</th><th>Etki (Lift)</th><th>p-Değeri</th><th>SRM</th><th>Karar</th></tr></thead>
+          <tbody id="decision-summary-body"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Müşteri Yaşam Döngüsü Hunisi (UCI Online Retail)</h2>
+        <table>
+          <thead><tr><th>Aşama</th><th>Müşteri</th><th>Adım Dönüşüm %</th><th>Kayıp (Drop-off) %</th><th>Kümülatif %</th></tr></thead>
+          <tbody id="ecom-funnel-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-cohort" class="panel">
+      <div class="card">
+        <h2>Aylık Cohort Retention Matrisi</h2>
+        <img class="chart-img" src="assets/01_cohort_retention_heatmap.png" alt="Cohort Retention Heatmap" />
+      </div>
+      <div class="card">
+        <h2>Kümülatif LTV Eğrileri</h2>
+        <img class="chart-img" src="assets/02_cohort_cumulative_ltv.png" alt="Cumulative LTV" />
+      </div>
+    </section>
+
+    <section id="tab-rfm" class="panel">
+      <div class="card">
+        <h2>RFM Segment Dağılımı &amp; Gelir Payı</h2>
+        <img class="chart-img" src="assets/03_rfm_segments_overview.png" alt="RFM Segments" />
+      </div>
+      <div class="card">
+        <h2>RFM Segment KPI &amp; CRM Aksiyon Tablosu (Başlığa tıklayıp sırala)</h2>
+        <table id="rfm-table">
+          <thead>
+            <tr>
+              <th data-col="segment">Segment</th>
+              <th data-col="customers">Müşteri</th>
+              <th data-col="customer_share_pct">Müşteri %</th>
+              <th data-col="revenue_share_pct">Gelir %</th>
+              <th data-col="total_revenue">Toplam Gelir (£)</th>
+              <th data-col="avg_monetary">Ort. LTV (£)</th>
+              <th data-col="avg_frequency">Ort. Sipariş</th>
+              <th data-col="avg_recency_days">Ort. Recency (gün)</th>
+              <th>CRM Aksiyonu</th>
+            </tr>
+          </thead>
+          <tbody id="rfm-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-cc" class="panel">
+      <div class="card">
+        <h2>Cookie Cats A/B Karar Paneli (gate_30 vs gate_40)</h2>
+        <img class="chart-img" src="assets/04_cookie_cats_ab_decision.png" alt="Cookie Cats AB" />
+      </div>
+      <div class="card">
+        <h2>Çoklu Test Düzeltmesi (Bonferroni / Holm / BH-FDR)</h2>
+        <table>
+          <thead><tr><th>Metrik</th><th>Ham p-Değeri</th><th>Bonferroni p</th><th>Holm p</th><th>BH-FDR p</th><th>BH Karar (α=0.05)</th></tr></thead>
+          <tbody id="cc-multitest-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-ecom" class="panel">
+      <div class="card">
+        <h2>E-Ticaret Landing Page A/B &amp; O'Brien-Fleming Ardışık İzleme</h2>
+        <img class="chart-img" src="assets/05_ecom_ab_sequential_peeking.png" alt="Ecommerce AB Sequential" />
+      </div>
+      <div class="card">
+        <h2>Veri Bütünlüğü &amp; SRM Denetimi</h2>
+        <div id="ecom-integrity-box"></div>
+      </div>
+    </section>
+
+    <section id="tab-cuped" class="panel">
+      <div class="card">
+        <h2>CUPED Varyans Azaltma (Gerçek UCI Online Retail H1 → H2)</h2>
+        <img class="chart-img" src="assets/06_cuped_variance_reduction.png" alt="CUPED Variance Reduction" />
+      </div>
+      <div class="card">
+        <h2>Etkileşimli Örneklem Büyüklüğü &amp; Süre Hesaplayıcı (İki Oranlı Z-Test)</h2>
+        <div class="calc-grid">
+          <div><label>Baz Dönüşüm Oranı (%)</label><input id="calc-base" type="number" step="0.1" value="12.0" /></div>
+          <div><label>Hedef Göreli Artış MDE (%)</label><input id="calc-mde" type="number" step="0.5" value="5.0" /></div>
+          <div><label>Anlamlılık Düzeyi α</label><input id="calc-alpha" type="number" step="0.01" value="0.05" /></div>
+          <div><label>İstatistiksel Güç (1-β)</label><input id="calc-power" type="number" step="0.05" value="0.80" /></div>
+          <div><label>Günlük Toplam Trafik</label><input id="calc-traffic" type="number" step="500" value="10000" /></div>
+        </div>
+        <div class="kpi-grid" style="margin-top:16px;" id="calc-output"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Tüm sayılar <code>reports/analysis_results.json</code> dosyasındaki gerçek analiz çıktılarından üretilmiştir.</footer>
+
+  <script>
+    const DATA = {"generated_at": "2026-12-28 16:54 UTC", "online_retail": {"eda_audit": {"dataset_name": "UCI Online Retail", "raw_rows": 541909, "cancelled_rows_removed": 9288, "missing_customer_rows_removed": 134697, "non_positive_qty_or_price_removed": 40, "non_product_stockcode_removed": 1544, "duplicate_rows_removed": 5187, "clean_line_items": 391153, "clean_orders": 18402, "unique_customers": 4334, "unique_countries": 37, "uk_order_share_pct": 90.09, "date_min": "2010-12-01", "date_max": "2011-12-09", "partial_final_month_note": "2011-12 ends on 2011-12-09", "total_net_revenue": 8737227.64, "avg_order_value": 474.8, "median_order_value": 301.65}, "sql_funnel_kpi": {"stage_1_plus_orders": 4334, "stage_2_plus_repeat": 2829, "stage_4_plus_loyal": 1496, "stage_top_decile_vip": 434, "total_net_revenue": 8737227.64, "top_20pct_revenue": 6518378.98, "top_20pct_revenue_share_pct": 74.6}, "pareto": {"top_pct": 20.0, "top_share_pct": 74.6, "gini": 0.7152, "mean_ltv": 2015.97, "median_ltv": 662.57, "mean_to_median_ratio": 3.04}, "lifecycle_funnel": [{"stage": "1+ Sipariş (Aktif)", "users": 4334, "step_conversion_pct": 100.0, "step_dropoff_pct": 0.0, "cumulative_conversion_pct": 100.0}, {"stage": "2+ Sipariş (Tekrar)", "users": 2829, "step_conversion_pct": 65.27, "step_dropoff_pct": 34.73, "cumulative_conversion_pct": 65.27}, {"stage": "4+ Sipariş (Sadık)", "users": 1496, "step_conversion_pct": 52.88, "step_dropoff_pct": 47.12, "cumulative_conversion_pct": 34.52}, {"stage": "İlk %10 (VIP)", "users": 434, "step_conversion_pct": 29.01, "step_dropoff_pct": 70.99, "cumulative_conversion_pct": 10.01}], "rfm_segments": [{"segment": "Champions", "customers": 991, "avg_recency_days": 13.2, "avg_frequency": 10.72, "avg_monetary": 5785.03, "total_revenue": 5732967.14, "avg_order_value": 466.43, "customer_share_pct": 22.87, "revenue_share_pct": 65.62, "repeat_rate_pct": 100.0, "crm_action": "VIP erken erişim, referans (arkadaşını getir) programı, indirim yerine özel deneyim."}, {"segment": "Loyal Customers", "customers": 452, "avg_recency_days": 40.6, "avg_frequency": 5.38, "avg_monetary": 2036.06, "total_revenue": 920300.94, "avg_order_value": 358.92, "customer_share_pct": 10.43, "revenue_share_pct": 10.53, "repeat_rate_pct": 100.0, "crm_action": "Sadakat puanı çarpanı, çapraz satış (bundle) ve yıllık üyelik teklifi."}, {"segment": "Cant Lose Them", "customers": 221, "avg_recency_days": 125.8, "avg_frequency": 4.89, "avg_monetary": 2484.78, "total_revenue": 549136.77, "avg_order_value": 591.8, "customer_share_pct": 5.1, "revenue_share_pct": 6.29, "repeat_rate_pct": 100.0, "crm_action": "Birebir CRM iletişimi, yüksek değerli kayıp önleme teklifi ve kök neden analizi."}, {"segment": "Potential Loyalist", "customers": 475, "avg_recency_days": 17.1, "avg_frequency": 2.03, "avg_monetary": 958.85, "total_revenue": 455451.96, "avg_order_value": 512.53, "customer_share_pct": 10.96, "revenue_share_pct": 5.21, "repeat_rate_pct": 80.63, "crm_action": "2./3. siparişe özel kademeli teşvik ve kişiselleştirilmiş ürün önerileri."}, {"segment": "At Risk", "customers": 431, "avg_recency_days": 160.9, "avg_frequency": 2.62, "avg_monetary": 733.07, "total_revenue": 315953.51, "avg_order_value": 321.78, "customer_share_pct": 9.94, "revenue_share_pct": 3.62, "repeat_rate_pct": 100.0, "crm_action": "Yüksek öncelikli kazanım (win-back) kampanyası, memnuniyet anketi ve özel indirim."}, {"segment": "Lost", "customers": 685, "avg_recency_days": 276.7, "avg_frequency": 1.08, "avg_monetary": 431.66, "total_revenue": 295687.65, "avg_order_value": 421.65, "customer_share_pct": 15.81, "revenue_share_pct": 3.38, "repeat_rate_pct": 8.47, "crm_action": "Minimum bütçeyle son deneme kampanyası; ardından suppression listesine alma."}, {"segment": "Hibernating", "customers": 397, "avg_recency_days": 118.3, "avg_frequency": 1.13, "avg_monetary": 404.24, "total_revenue": 160483.05, "avg_order_value": 389.16, "customer_share_pct": 9.16, "revenue_share_pct": 1.84, "repeat_rate_pct": 12.59, "crm_action": "Düşük maliyetli toplu hatırlatma; yanıt yoksa reklam bütçesi optimizasyonu."}, {"segment": "Need Attention", "customers": 200, "avg_recency_days": 51.8, "avg_frequency": 2.32, "avg_monetary": 760.61, "total_revenue": 152122.17, "avg_order_value": 350.06, "customer_share_pct": 4.61, "revenue_share_pct": 1.74, "repeat_rate_pct": 100.0, "crm_action": "Sınırlı süreli kişiselleştirilmiş hatırlatma ve sepet/kategori bazlı kupon."}, {"segment": "About to Sleep", "customers": 339, "avg_recency_days": 52.6, "avg_frequency": 1.13, "avg_monetary": 387.01, "total_revenue": 131197.48, "avg_order_value": 371.83, "customer_share_pct": 7.82, "revenue_share_pct": 1.5, "repeat_rate_pct": 12.68, "crm_action": "Yeniden kazanım e-postası, en çok satan kategori vitrinleri ve push hatırlatma."}, {"segment": "Promising", "customers": 101, "avg_recency_days": 23.3, "avg_frequency": 1.0, "avg_monetary": 163.35, "total_revenue": 16497.93, "avg_order_value": 163.35, "customer_share_pct": 2.33, "revenue_share_pct": 0.19, "repeat_rate_pct": 0.0, "crm_action": "Marka hikayesi ve sosyal kanıt içerikleriyle tekrar ziyaret tetikleme."}, {"segment": "New Customers", "customers": 42, "avg_recency_days": 7.9, "avg_frequency": 1.0, "avg_monetary": 176.88, "total_revenue": 7429.04, "avg_order_value": 176.88, "customer_share_pct": 0.97, "revenue_share_pct": 0.09, "repeat_rate_pct": 0.0, "crm_action": "İlk 30 gün onboarding akışı, kullanım rehberi ve düşük eşikli hoş geldin teklifi."}], "cohort_summary": {"total_cohorts": 13, "max_cohort_index": 12, "milestones": {"M0": {"cohorts_observed": 13, "weighted_retention_pct": 100.0, "weighted_arpu": 508.83, "weighted_cumulative_ltv": 508.83}, "M1": {"cohorts_observed": 12, "weighted_retention_pct": 22.55, "weighted_arpu": 129.74, "weighted_cumulative_ltv": 637.22}, "M2": {"cohorts_observed": 11, "weighted_retention_pct": 23.68, "weighted_arpu": 137.32, "weighted_cumulative_ltv": 788.93}, "M3": {"cohorts_observed": 10, "weighted_retention_pct": 25.63, "weighted_arpu": 164.21, "weighted_cumulative_ltv": 971.92}, "M6": {"cohorts_observed": 7, "weighted_retention_pct": 27.18, "weighted_arpu": 190.56, "weighted_cumulative_ltv": 1554.8}, "M9": {"cohorts_observed": 4, "weighted_retention_pct": 30.02, "weighted_arpu": 305.22, "weighted_cumulative_ltv": 2563.64}, "M11": {"cohorts_observed": 2, "weighted_retention_pct": 37.92, "weighted_arpu": 410.02, "weighted_cumulative_ltv": 4124.55}, "M12": {"cohorts_observed": 1, "weighted_retention_pct": 26.47, "weighted_arpu": 208.07, "weighted_cumulative_ltv": 5032.55}}}}, "cookie_cats": {"eda_audit": {"dataset_name": "Cookie Cats Mobile Game A/B", "raw_rows": 90189, "unique_users": 90189, "duplicate_users": 0, "missing_values": 0, "group_counts": {"gate_40": 45489, "gate_30": 44700}, "sum_gamerounds_mean": 51.87, "sum_gamerounds_median": 16.0, "sum_gamerounds_p999": 1073.62, "sum_gamerounds_max": 49854, "outliers_above_p999": 91, "zero_round_players": 3994}, "srm": {"observed_counts": {"gate_40": 45489, "gate_30": 44700}, "expected_counts": {"gate_40": 45094.5, "gate_30": 45094.5}, "observed_ratios": {"gate_40": 0.50437, "gate_30": 0.49563}, "expected_ratios": {"gate_40": 0.5, "gate_30": 0.5}, "chi2_stat": 6.9024, "p_value": 0.008607987810836262, "alpha": 0.001, "srm_detected": false}, "power_plan_d7_5pct_mde": {"baseline_rate": 0.190201, "target_rate": 0.199711, "mde_relative": 0.05, "mde_absolute": 0.00951, "cohens_h": 0.024007, "alpha": 0.05, "power": 0.8, "ratio": 1.0, "n_per_control": 27238, "n_per_treatment": 27238, "n_total": 54476, "estimated_days_by_daily_traffic": {"1000": 55, "5000": 11, "10000": 6, "25000": 3}}, "retention_1_ztest": {"metric": "retention_1", "control_label": "gate_30", "treatment_label": "gate_40", "n_a": 44700, "n_b": 45489, "conv_a": 20034, "conv_b": 20119, "rate_a": 0.448188, "rate_b": 0.442283, "abs_lift": -0.005905, "rel_lift": -0.013176, "z_stat": -1.7841, "p_value": 0.07440965529691913, "ci_low": -0.012392, "ci_high": 0.000582, "ci_newcombe_low": -0.012392, "ci_newcombe_high": 0.000582, "alpha": 0.05, "is_significant": false}, "retention_7_ztest": {"metric": "retention_7", "control_label": "gate_30", "treatment_label": "gate_40", "n_a": 44700, "n_b": 45489, "conv_a": 8502, "conv_b": 8279, "rate_a": 0.190201, "rate_b": 0.182, "abs_lift": -0.008201, "rel_lift": -0.043119, "z_stat": -3.1644, "p_value": 0.001554249975614329, "ci_low": -0.013282, "ci_high": -0.003121, "ci_newcombe_low": -0.013282, "ci_newcombe_high": -0.003121, "alpha": 0.05, "is_significant": true}, "retention_1_bayesian": {"metric": "retention_1", "prob_b_beats_a": 0.03744, "expected_loss_choosing_b": 0.005942, "expected_loss_choosing_a": 5.1e-05, "posterior_mean_diff": -0.005891, "credible_low": -0.012369, "credible_high": 0.00061, "rope": 0.001, "prob_in_rope": 0.0502, "n_draws": 50000}, "retention_7_bayesian": {"metric": "retention_7", "prob_b_beats_a": 0.00094, "expected_loss_choosing_b": 0.008191, "expected_loss_choosing_a": 1e-06, "posterior_mean_diff": -0.008191, "credible_low": -0.013297, "credible_high": -0.00313, "rope": 0.001, "prob_in_rope": 0.00292, "n_draws": 50000}, "sum_gamerounds_raw_welch": {"metric": "sum_gamerounds_raw", "n_a": 44700, "n_b": 45489, "mean_a": 52.4563, "mean_b": 51.2988, "std_a": 256.7164, "std_b": 103.2944, "abs_diff": -1.1575, "rel_lift": -0.022066, "t_stat": -0.8854, "df": 58595.48, "p_value": 0.37592438409326173, "ci_low": -3.7197, "ci_high": 1.4047, "cohens_d": -0.005934, "alpha": 0.05, "is_significant": false}, "sum_gamerounds_trimmed_welch": {"metric": "sum_gamerounds_trimmed_p999", "n_a": 44659, "n_b": 45439, "mean_a": 50.0921, "mean_b": 49.8099, "std_a": 92.4157, "std_b": 92.3833, "abs_diff": -0.2822, "rel_lift": -0.005633, "t_stat": -0.4583, "df": 90067.89, "p_value": 0.6467284631928547, "ci_low": -1.4889, "ci_high": 0.9246, "cohens_d": -0.003054, "alpha": 0.05, "is_significant": false}, "sum_gamerounds_mann_whitney": {"metric": "sum_gamerounds", "n_a": 44700, "n_b": 45489, "median_a": 17.0, "median_b": 16.0, "u_stat": 1009027049.5, "p_value": 0.05020880772044255, "rank_biserial": -0.007527, "alpha": 0.05, "is_significant": false}, "sum_gamerounds_bootstrap_trimmed": {"metric": "sum_gamerounds_trimmed_mean_diff", "observed_diff": -0.2822, "ci_low": -1.5018, "ci_high": 0.9392, "bootstrap_p_value": 0.6292, "n_boot": 5000, "seed": 42}, "multiple_testing": [{"metric": "retention_1", "raw_p_value": 0.07441, "bonferroni_p": 0.297639, "holm_p": 0.150626, "fdr_bh_p": 0.099213, "fdr_bh_reject": false}, {"metric": "retention_7", "raw_p_value": 0.001554, "bonferroni_p": 0.006217, "holm_p": 0.006217, "fdr_bh_p": 0.006217, "fdr_bh_reject": true}, {"metric": "sum_gamerounds_mw", "raw_p_value": 0.050209, "bonferroni_p": 0.200835, "holm_p": 0.150626, "fdr_bh_p": 0.099213, "fdr_bh_reject": false}, {"metric": "sum_gamerounds_trimmed_welch", "raw_p_value": 0.646728, "bonferroni_p": 1.0, "holm_p": 0.646728, "fdr_bh_p": 0.646728, "fdr_bh_reject": false}], "engagement_funnel": {"gate_30": [{"stage": "Installed", "users": 44700, "step_conversion_pct": 100.0, "step_dropoff_pct": 0.0, "cumulative_conversion_pct": 100.0}, {"stage": "Played >= 1 Round", "users": 42763, "step_conversion_pct": 95.67, "step_dropoff_pct": 4.33, "cumulative_conversion_pct": 95.67}, {"stage": "Reached Gate 30 (>= 30)", "users": 16656, "step_conversion_pct": 38.95, "step_dropoff_pct": 61.05, "cumulative_conversion_pct": 37.26}, {"stage": "D1 Retained", "users": 20034, "step_conversion_pct": 120.28, "step_dropoff_pct": -20.28, "cumulative_conversion_pct": 44.82}, {"stage": "D7 Retained", "users": 8502, "step_conversion_pct": 42.44, "step_dropoff_pct": 57.56, "cumulative_conversion_pct": 19.02}], "gate_40": [{"stage": "Installed", "users": 45489, "step_conversion_pct": 100.0, "step_dropoff_pct": 0.0, "cumulative_conversion_pct": 100.0}, {"stage": "Played >= 1 Round", "users": 43432, "step_conversion_pct": 95.48, "step_dropoff_pct": 4.52, "cumulative_conversion_pct": 95.48}, {"stage": "Reached Gate 30 (>= 30)", "users": 16613, "step_conversion_pct": 38.25, "step_dropoff_pct": 61.75, "cumulative_conversion_pct": 36.52}, {"stage": "D1 Retained", "users": 20119, "step_conversion_pct": 121.1, "step_dropoff_pct": -21.1, "cumulative_conversion_pct": 44.23}, {"stage": "D7 Retained", "users": 8279, "step_conversion_pct": 41.15, "step_dropoff_pct": 58.85, "cumulative_conversion_pct": 18.2}]}, "decision": {"status": "DO_NOT_SHIP", "primary_metric": "retention_7", "reasons": ["SRM check passed (chi2=6.9024, p=0.0086).", "Primary metric 'retention_7' degraded significantly (effect=-0.008201, p=0.0016). Keep control.", "Bayesian P(B>A)=0.0009, Expected Loss(B)=0.008191."]}}, "ecom_ab": {"eda_audit": {"dataset_name": "E-Commerce Landing Page A/B (ab_data)", "raw_rows": 294478, "raw_group_counts": {"treatment": 147276, "control": 147202}, "mismatch_rows_removed": 3893, "mismatch_rate_pct": 1.322, "duplicate_users_removed": 1, "clean_rows": 290584, "clean_unique_users": 290584, "clean_group_counts": {"treatment": 145310, "control": 145274}, "date_min": "2017-01-02", "date_max": "2017-01-24", "duration_days": 22, "overall_conversion_rate": 0.1196}, "srm_raw": {"observed_counts": {"treatment": 147276, "control": 147202}, "expected_counts": {"treatment": 147239.0, "control": 147239.0}, "observed_ratios": {"treatment": 0.50013, "control": 0.49987}, "expected_ratios": {"treatment": 0.5, "control": 0.5}, "chi2_stat": 0.0186, "p_value": 0.8915321515063552, "alpha": 0.001, "srm_detected": false}, "srm_clean": {"observed_counts": {"treatment": 145310, "control": 145274}, "expected_counts": {"treatment": 145292.0, "control": 145292.0}, "observed_ratios": {"treatment": 0.50006, "control": 0.49994}, "expected_ratios": {"treatment": 0.5, "control": 0.5}, "chi2_stat": 0.0045, "p_value": 0.9467543681597944, "alpha": 0.001, "srm_detected": false}, "power_plan_5pct_mde": {"baseline_rate": 0.120386, "target_rate": 0.126405, "mde_relative": 0.05, "mde_absolute": 0.006019, "cohens_h": 0.018303, "alpha": 0.05, "power": 0.8, "ratio": 1.0, "n_per_control": 46859, "n_per_treatment": 46859, "n_total": 93718, "estimated_days_by_daily_traffic": {"1000": 94, "5000": 19, "10000": 10, "25000": 4}}, "conversion_ztest": {"metric": "conversion_rate", "control_label": "control (old_page)", "treatment_label": "treatment (new_page)", "n_a": 145274, "n_b": 145310, "conv_a": 17489, "conv_b": 17264, "rate_a": 0.120386, "rate_b": 0.118808, "abs_lift": -0.001578, "rel_lift": -0.01311, "z_stat": -1.3109, "p_value": 0.18988337448195103, "ci_low": -0.003938, "ci_high": 0.000781, "ci_newcombe_low": -0.003938, "ci_newcombe_high": 0.000781, "alpha": 0.05, "is_significant": false}, "conversion_bayesian": {"metric": "conversion_rate", "prob_b_beats_a": 0.09568, "expected_loss_choosing_b": 0.001628, "expected_loss_choosing_a": 5.5e-05, "posterior_mean_diff": -0.001573, "credible_low": -0.003942, "credible_high": 0.000782, "rope": 0.001, "prob_in_rope": 0.3019, "n_draws": 50000}, "sequential_summary": {"days_observed": 23, "naive_peeking_cross_days": 0, "obf_cross_days": 0, "first_day_z": -0.6558, "final_day_z": -1.3109, "final_obf_boundary": 1.96}, "mde_curve": [{"n_per_variant": 10000, "n_total": 20000, "mde_absolute": 0.013188, "mde_relative_pct": 10.955}, {"n_per_variant": 25000, "n_total": 50000, "mde_absolute": 0.008273, "mde_relative_pct": 6.872}, {"n_per_variant": 50000, "n_total": 100000, "mde_absolute": 0.005825, "mde_relative_pct": 4.839}, {"n_per_variant": 75000, "n_total": 150000, "mde_absolute": 0.004748, "mde_relative_pct": 3.944}, {"n_per_variant": 100000, "n_total": 200000, "mde_absolute": 0.004107, "mde_relative_pct": 3.411}, {"n_per_variant": 145000, "n_total": 290000, "mde_absolute": 0.003406, "mde_relative_pct": 2.83}, {"n_per_variant": 200000, "n_total": 400000, "mde_absolute": 0.002898, "mde_relative_pct": 2.407}, {"n_per_variant": 300000, "n_total": 600000, "mde_absolute": 0.002364, "mde_relative_pct": 1.964}], "decision": {"status": "DO_NOT_SHIP", "primary_metric": "conversion_rate", "reasons": ["SRM check passed (chi2=0.0045, p=0.9468).", "Primary metric 'conversion_rate' is not statistically significant (effect=-0.001578, p=0.1899, 95% CI=[-0.003938, +0.000781]).", "Bayesian P(B>A)=0.0957, Expected Loss(B)=0.001628."]}}, "cuped_benchmark": {"metric": "h2_spend_aa_winsorized_99", "theta": 1.438123, "corr_xy": 0.82658, "raw_var_a": 12091095.78, "raw_var_b": 11073237.92, "cuped_var_a": 4964172.28, "cuped_var_b": 2384988.35, "variance_reduction_pct": 68.27, "se_reduction_pct": 43.64, "ci_width_reduction_pct": 43.64, "effective_sample_multiplier": 3.152, "raw_test": {"metric": "h2_spend_aa_winsorized_99_raw", "n_a": 958, "n_b": 965, "mean_a": 1834.8062, "mean_b": 1691.6745, "std_a": 3477.2253, "std_b": 3327.6475, "abs_diff": -143.1316, "rel_lift": -0.078009, "t_stat": -0.9221, "df": 1915.97, "p_value": 0.3566094922811102, "ci_low": -447.5672, "ci_high": 161.304, "cohens_d": -0.042061, "alpha": 0.05, "is_significant": false}, "cuped_test": {"metric": "h2_spend_aa_winsorized_99_cuped", "n_a": 958, "n_b": 965, "mean_a": 1770.6695, "mean_b": 1755.346, "std_a": 2228.0423, "std_b": 1544.3407, "abs_diff": -15.3235, "rel_lift": -0.008654, "t_stat": -0.1752, "df": 1703.0, "p_value": 0.8609752738604622, "ci_low": -186.9092, "ci_high": 156.2623, "cohens_d": -0.007999, "alpha": 0.05, "is_significant": false}, "split_date": "2011-06-01", "repeat_customers_n": 1923, "winsor_cap_pre_gbp": 13845.81, "winsor_cap_post_gbp": 26384.04}, "artifacts": {"charts": ["01_cohort_retention_heatmap.png", "02_cohort_cumulative_ltv.png", "03_rfm_segments_overview.png", "04_cookie_cats_ab_decision.png", "05_ecom_ab_sequential_peeking.png", "06_cuped_variance_reduction.png"], "sqlite_db": "data/processed/analytics.db", "bi_exports": ["data/processed/bi_exports/rfm_customers.csv", "data/processed/bi_exports/rfm_segments.csv", "data/processed/bi_exports/cohort_metrics.csv", "data/processed/bi_exports/ab_experiment_summary.csv"]}, "unmeasured": {"postgres_live_container": "ölçülmedi (Docker daemon kapalı)", "r_validation_execution": "ölçülmedi (Rscript sistemde kurulu değil)", "powerbi_desktop_pbix_screenshot": "ölçülmedi (Power BI Desktop GUI manuel dışa aktarım gerektirir)"}};
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    const fmtGBP = v => '£' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });
+    const fmtNum = v => Number(v).toLocaleString('en-US');
+
+    function badgeFor(status) {
+      if (status === 'SHIP') return `<span class="badge badge-green">${status}</span>`;
+      if (status === 'DO_NOT_SHIP' || status === 'BLOCKED_SRM') return `<span class="badge badge-red">${status}</span>`;
+      return `<span class="badge badge-orange">${status}</span>`;
+    }
+
+    // Header & Overview KPIs
+    const retailAudit = DATA.online_retail.eda_audit;
+    const pareto = DATA.online_retail.pareto;
+    const m1 = DATA.online_retail.cohort_summary.milestones.M1 || {};
+    const cc = DATA.cookie_cats;
+    const ec = DATA.ecom_ab;
+    const cup = DATA.cuped_benchmark;
+
+    document.getElementById('header-sub').textContent =
+      `Son çalıştırma: ${DATA.generated_at} | Veri dönemi: ${retailAudit.date_min} → ${retailAudit.date_max}`;
+
+    const kpis = [
+      ['Net Gelir (UCI Retail)', fmtGBP(retailAudit.total_net_revenue), `${fmtNum(retailAudit.clean_orders)} temiz sipariş`],
+      ['Aktif Müşteri', fmtNum(retailAudit.unique_customers), `AOV: ${fmtGBP(retailAudit.avg_order_value)}`],
+      ['Pareto (İlk %20 Payı)', `${pareto.top_share_pct}%`, `Gini: ${pareto.gini} | Medyan LTV: ${fmtGBP(pareto.median_ltv)}`],
+      ['M1 Cohort Retention', `${m1.weighted_retention_pct ?? 'ölçülmedi'}%`, `${DATA.online_retail.cohort_summary.total_cohorts} aylık cohort`],
+      ['CUPED Varyans Azaltma', `${cup.variance_reduction_pct}%`, `${cup.effective_sample_multiplier}× efektif örneklem`],
+    ];
+    document.getElementById('overview-kpis').innerHTML = kpis.map(
+      ([l, v, s]) => `<div class="kpi-card"><div class="kpi-label">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${s}</div></div>`
+    ).join('');
+
+    // Decisions summary
+    const decRows = [
+      ['Cookie Cats (gate_30 vs gate_40)', 'D7 Retention', `${(cc.retention_7_ztest.abs_lift * 100).toFixed(2)} pp`, cc.retention_7_ztest.p_value.toFixed(4), cc.srm.srm_detected ? 'FAIL' : 'PASS', cc.decision.status],
+      ['E-Commerce AB (old vs new_page)', 'Conversion Rate', `${(ec.conversion_ztest.abs_lift * 100).toFixed(2)} pp`, ec.conversion_ztest.p_value.toFixed(4), ec.srm_clean.srm_detected ? 'FAIL' : 'PASS', ec.decision.status],
+    ];
+    document.getElementById('decision-summary-body').innerHTML = decRows.map(
+      r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${badgeFor(r[5])}</td></tr>`
+    ).join('');
+
+    // E-commerce funnel
+    document.getElementById('ecom-funnel-body').innerHTML = DATA.online_retail.lifecycle_funnel.map(
+      r => `<tr><td>${r.stage}</td><td>${fmtNum(r.users)}</td><td>${r.step_conversion_pct}%</td><td>${r.step_dropoff_pct}%</td><td>${r.cumulative_conversion_pct}%</td></tr>`
+    ).join('');
+
+    // RFM sortable table
+    let rfmRows = [...DATA.online_retail.rfm_segments];
+    let sortDir = -1;
+    function renderRFM() {
+      document.getElementById('rfm-tbody').innerHTML = rfmRows.map(r => `
+        <tr>
+          <td><strong>${r.segment}</strong></td>
+          <td>${fmtNum(r.customers)}</td>
+          <td>${r.customer_share_pct}%</td>
+          <td>${r.revenue_share_pct}%</td>
+          <td>${fmtGBP(r.total_revenue)}</td>
+          <td>${fmtGBP(r.avg_monetary)}</td>
+          <td>${r.avg_frequency}</td>
+          <td>${r.avg_recency_days}</td>
+          <td>${r.crm_action}</td>
+        </tr>`).join('');
+    }
+    document.querySelectorAll('#rfm-table th[data-col]').forEach(th => {
+      th.addEventListener('click', () => {
+        const col = th.dataset.col;
+        sortDir *= -1;
+        rfmRows.sort((a, b) => (a[col] > b[col] ? 1 : -1) * sortDir);
+        renderRFM();
+      });
+    });
+    renderRFM();
+
+    // Cookie Cats multitest
+    document.getElementById('cc-multitest-body').innerHTML = cc.multiple_testing.map(r => `
+      <tr>
+        <td>${r.metric}</td>
+        <td>${r.raw_p_value.toFixed(5)}</td>
+        <td>${r.bonferroni_p.toFixed(5)}</td>
+        <td>${r.holm_p.toFixed(5)}</td>
+        <td>${r.fdr_bh_p.toFixed(5)}</td>
+        <td>${r.fdr_bh_reject ? '<span class="badge badge-red">Red (Anlamlı)</span>' : '<span class="badge badge-orange">Yetersiz</span>'}</td>
+      </tr>`).join('');
+
+    // Ecom integrity box
+    const ea = ec.eda_audit;
+    document.getElementById('ecom-integrity-box').innerHTML = `
+      <p><strong>Ham Satır:</strong> ${fmtNum(ea.raw_rows)} |
+      <strong>Hatalı Eşleşme Çıkarıldı:</strong> ${fmtNum(ea.mismatch_rows_removed)} (${ea.mismatch_rate_pct}%) |
+      <strong>Mükerrer Kullanıcı:</strong> ${fmtNum(ea.duplicate_users_removed)} |
+      <strong>Temiz Tekil Kullanıcı:</strong> ${fmtNum(ea.clean_unique_users)}</p>
+      <p><strong>SRM (Temiz Veri):</strong> χ²=${ec.srm_clean.chi2_stat}, p=${ec.srm_clean.p_value.toFixed(4)} (${ec.srm_clean.srm_detected ? 'SRM TESPİT EDİLDİ' : 'GEÇTİ'})</p>
+      <p><strong>Ardışık İzleme Uyarısı:</strong> ${ec.sequential_summary.naive_peeking_cross_days} günde naif p&lt;0.05 eşiği aşıldı mı?
+      O'Brien-Fleming sınırı aşılan gün sayısı: <strong>${ec.sequential_summary.obf_cross_days}</strong>.</p>`;
+
+    // Interactive sample size calculator (Normal approx matching statsmodels Cohen's h)
+    function normInv(p) {
+      // Beasley-Springer-Moro approximation
+      const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.383577518672690e2, -3.066479806614716e1, 2.506628277459239e0];
+      const b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
+      const q = p < 0.5 ? p : 1 - p;
+      const r = Math.sqrt(-2 * Math.log(q));
+      const x = (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5]) / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+      return p < 0.5 ? -x : x;
+    }
+    function updateCalc() {
+      const p1 = Math.max(0.001, Math.min(0.99, Number(document.getElementById('calc-base').value) / 100));
+      const mde = Math.max(0.001, Number(document.getElementById('calc-mde').value) / 100);
+      const alpha = Math.max(0.001, Math.min(0.2, Number(document.getElementById('calc-alpha').value)));
+      const power = Math.max(0.5, Math.min(0.99, Number(document.getElementById('calc-power').value)));
+      const traffic = Math.max(100, Number(document.getElementById('calc-traffic').value));
+      const p2 = Math.min(0.999, p1 * (1 + mde));
+      const h = Math.abs(2 * Math.asin(Math.sqrt(p2)) - 2 * Math.asin(Math.sqrt(p1)));
+      const za = normInv(1 - alpha / 2);
+      const zb = normInv(power);
+      const nArm = Math.ceil(2 * Math.pow((za + zb) / h, 2));
+      const nTot = nArm * 2;
+      const days = Math.ceil(nTot / traffic);
+      document.getElementById('calc-output').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Varyant Başına n</div><div class="kpi-val">${fmtNum(nArm)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Toplam Örneklem</div><div class="kpi-val">${fmtNum(nTot)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Hedef Oran</div><div class="kpi-val">${(p2*100).toFixed(2)}%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Tahmini Süre</div><div class="kpi-val">${days} gün</div></div>`;
+    }
+    ['calc-base','calc-mde','calc-alpha','calc-power','calc-traffic'].forEach(id =>
+      document.getElementById(id).addEventListener('input', updateCalc)
+    );
+    updateCalc();
+  </script>
+</body>
+</html>

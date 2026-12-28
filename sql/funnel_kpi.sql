@@ -1,0 +1,36 @@
+-- ============================================================================
+-- Customer Lifecycle Funnel & Pareto Revenue Concentration — PostgreSQL 16
+-- ============================================================================
+
+WITH customer_stats AS (
+    SELECT
+        customer_id,
+        COUNT(DISTINCT invoice_no)::INTEGER AS order_count,
+        SUM(order_revenue) AS total_revenue
+    FROM orders
+    WHERE is_cancelled = FALSE
+      AND customer_id IS NOT NULL
+      AND order_revenue > 0
+    GROUP BY customer_id
+),
+ranked AS (
+    SELECT
+        customer_id,
+        order_count,
+        total_revenue,
+        NTILE(5) OVER (ORDER BY total_revenue DESC) AS spend_quintile,
+        NTILE(10) OVER (ORDER BY total_revenue DESC) AS spend_decile
+    FROM customer_stats
+)
+SELECT
+    COUNT(*) AS stage_1_plus_orders,
+    COUNT(*) FILTER (WHERE order_count >= 2) AS stage_2_plus_repeat,
+    COUNT(*) FILTER (WHERE order_count >= 4) AS stage_4_plus_loyal,
+    COUNT(*) FILTER (WHERE spend_decile = 1) AS stage_top_decile_vip,
+    ROUND(SUM(total_revenue)::NUMERIC, 2) AS total_net_revenue,
+    ROUND(SUM(total_revenue) FILTER (WHERE spend_quintile = 1)::NUMERIC, 2) AS top_20pct_revenue,
+    ROUND(
+        (SUM(total_revenue) FILTER (WHERE spend_quintile = 1) / NULLIF(SUM(total_revenue), 0))::NUMERIC,
+        4
+    ) AS top_20pct_revenue_share
+FROM ranked;

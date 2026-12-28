@@ -7,6 +7,5 @@
 ---
 
 ## Ham Fikirler ve Tartışma Notları
-- **[2026-12-28 19:45] Proje Başlangıç Beyin Fırtınası:**
-  - Proje adı: eticaret ab testi
-  - Başlangıç vizyonu ve ilk araştırma notları buraya eklenir.
+- **[2026-12-28] Açık İyileştirme Fikirleri:**
+  - İleri aşamada Olist Brazilian E-Commerce çok tablolu veri setiyle coğrafi teslimat gecikmesi → NPS/tekrar sipariş analizi eklenebilir.

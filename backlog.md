@@ -9,8 +9,8 @@
 ## 🚀 Aktif / Yürütülen Görev (In Progress)
 *(Şu an üzerinde çalışılan tek odak görevi)*
 
-- **Aktif Görev:** Yok (Proje başlangıç kurulumu tamamlandı).
-- **Sonraki Odak:** Temel proje bağımlılıklarının ve altyapısının kurulması
+- **Aktif Görev:** Yok (E-ticaret analitik, cohort & A/B test platformu uçtan uca tamamlandı).
+- **Sonraki Odak:** İsteğe bağlı: `CONST.md` sabitlerinin onayla doldurulması, canlı PostgreSQL/R doğrulaması ve GitHub'a push.
 
 ---
 
@@ -33,13 +33,15 @@
 ## 📋 Bekleyen Görevler (Backlog Items)
 *(Öncelik sırasına göre planlanan geliştirmeler)*
 
-- [ ] 1. Temel proje bağımlılıklarının ve altyapısının kurulması
-- [ ] 2. Çekirdek iş mantığının oluşturulması
-- [ ] 3. Birim ve entegrasyon testlerinin hazırlanması
+- [ ] 1. Kullanıcı onayıyla `CONST.md` istatistiksel sabitlerinin doldurulması
+- [ ] 2. Docker daemon açıldığında `docker compose up -d` ile canlı PostgreSQL 16 doğrulaması (`ölçülmedi`)
+- [ ] 3. Rscript kurulduğunda `r_validation/ab_validation.R` çapraz doğrulaması (`ölçülmedi`)
+- [ ] 4. Power BI Desktop üzerinde `dashboards/powerbi_dax_measures.md` ile manuel `.pbix` dışa aktarımı (`ölçülmedi`)
 
 ---
 
 ## ✅ Tamamlanan Görevler Arşivi (Done)
 *(Yalnızca son 8 görev — detaylar ve eskiler `reports/PROGRESS.md` içinde)*
 
+- [x] **[2026-12-28 19:57] Uçtan uca E-Ticaret Analitik, Cohort & A/B Platformu v1.0:** Çift motorlu SQL (PostgreSQL 16 + SQLite 3.49), `src/` Python motoru (Bayesian, CUPED, O'Brien-Fleming, BH/Holm/Bonferroni), 3 gerçek açık veri seti çalıştırması, 6 PNG grafik, etkileşimli HTML dashboard, çalıştırılmış notebook, DAX rehberi, `reports/executive_summary.md`, `README.md` ve `16/16` pytest + ruff geçişi.
 - [x] **[2026-12-28 19:45] Proje başlangıç kurulumu:** `AGENTS.md` (SSOT), `GEMINI.md`/`CLAUDE.md` yönlendiricileri, `CONST.md`, `notes.md`, `backlog.md`, `backlog-log.md`, `reports/` ve yerel Git deposu oluşturuldu.
