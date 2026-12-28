@@ -29,3 +29,10 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
   - CUPED (UCI H1→H2, `n=1,923`): **`%68.27`** varyans azaltma, **`3.152×`** efektif örneklem çarpanı.
 - **Doğrulama:** `pytest -v` → `16 passed in 1.09s`; `ruff check src tests` → `All checks passed!`; `python -m src.run_pipeline --skip-download` → exit 0.
 - **Ölçülmeyenler:** Canlı PostgreSQL container (Docker kapalı), `Rscript` çalıştırması (kurulu değil), Power BI `.pbix` manuel ekran görüntüsü.
+
+## [2026-12-28 20:00] — `CONST.md` Sabitleri & GitHub Yayını
+- **Durum:** Tamamlandı
+- **Kapsam:**
+  - Kullanıcı onayıyla `CONST.md` değişmez mimari kurallar (Anti-Halüsinasyon, SRM kalkanı, veri gizliliği, çift motorlu SQL tutarlılığı) ve istatistiksel sabitlerle (`DEFAULT_ALPHA=0.05`, `DEFAULT_POWER=0.80`, `SRM_ALPHA=0.001`, `RANDOM_SEED=42`, `BOOTSTRAP_ITERATIONS=5000`, `BAYESIAN_DRAWS=50000`, `DEFAULT_ROPE=0.001`, ürün dışı stok kodları) dolduruldu.
+  - `.gitignore` içine `data/processed/*.json` eklendi.
+  - `Cenkckr/eticaret-ab-testi` public GitHub reposu oluşturma ve push adımı başlatıldı.

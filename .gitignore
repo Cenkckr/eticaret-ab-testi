@@ -61,4 +61,5 @@ data/processed/*.sqlite
 data/processed/*.parquet
 data/processed/*.xlsx
 data/processed/*.csv
+data/processed/*.json
 data/processed/bi_exports/*.csv

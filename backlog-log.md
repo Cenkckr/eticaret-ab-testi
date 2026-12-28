@@ -10,7 +10,7 @@
 ## 📝 Canlı Çalışma Notları (Active Workspace Log)
 *(Aktif görev yürütülürken buraya yazılır; görev doğrulanıp kapanınca aşağıdaki 4 satıra sıfırlanır)*
 
-- **Son Tamamlanan Görev:** Uçtan uca E-Ticaret Analitik, Cohort & A/B Platformu v1.0 (2026-12-28 19:57)
-- **Son Güncelleme:** 2026-12-28 19:57
-- **Doğrulama Özeti:** `pytest -v` (16 passed), `ruff check src tests` (All checks passed), `python -m src.run_pipeline --skip-download` (exit 0), `build_nb.py` (5 code cells).
+- **Son Tamamlanan Görev:** `CONST.md` sabitleri & repo hijyeni (2026-12-28 20:00)
+- **Son Güncelleme:** 2026-12-28 20:00
+- **Doğrulama Özeti:** `pytest -q` ve `/proje-kontrol` sonrası `Cenkckr/eticaret-ab-testi` reposuna push.
 - **Durum:** Hazır / Temiz
