@@ -1,12 +1,13 @@
 # E-Ticaret / Dijital Ürün Analitiği, Cohort & A/B Test Karar Platformu
 
 [![CI](https://github.com/Cenkckr/eticaret-ab-testi/actions/workflows/ci.yml/badge.svg)](https://github.com/Cenkckr/eticaret-ab-testi/actions/workflows/ci.yml)
+[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-GitHub%20Pages-1b7f79?logo=githubpages&logoColor=white)](https://cenkckr.github.io/eticaret-ab-testi/)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![SQL](https://img.shields.io/badge/SQL-PostgreSQL%2016%20%7C%20SQLite%203.49-336791?logo=postgresql&logoColor=white)
 
 Gerçek açık veri setleri üzerinde **çift motorlu SQL** (PostgreSQL 16 üretim şeması + SQLite 3.49 yerel çalıştırma) ile RFM, Cohort Retention, ARPU/LTV analizi ve **güç analizi, SRM, frekansçı testler, Bayesian Beta-Binomial, CUPED varyans azaltma ve O'Brien-Fleming ardışık izleme** içeren uçtan uca, tekrarlanabilir A/B test karar platformu.
 
-> **Canlı Etkileşimli Dashboard (GitHub Pages):** https://cenkckr.github.io/eticaret-ab-testi/ *(Repo ayarlarında `Settings -> Pages -> Source: GitHub Actions` etkinleştirildiğinde otomatik yayınlanır)*
+> **Canlı Etkileşimli Dashboard (GitHub Pages):** https://cenkckr.github.io/eticaret-ab-testi/
 
 ---
 
@@ -98,9 +99,9 @@ $env:POSTGRES_DSN="postgresql://analytics:analytics_local@localhost:5432/abtest_
 ```
 
 **CI & Ölçülmeyen Yerel Adımlar:**
-- **GitHub Actions CI (`.github/workflows/ci.yml`):** Her push/PR'da `ruff`, birim/SQLite testleri ve canlı `postgres:16-alpine` ↔ SQLite parite testi otomatik çalışır.
-- **GitHub Pages (`.github/workflows/pages.yml`):** `dashboards/interactive_dashboard.html` ve grafik varlıklarını yayınlar.
-- **Yerelde Ölçülmeyenler:** Canlı PostgreSQL container testi (`Docker daemon kapalı`), R çapraz doğrulama betiği (`r_validation/ab_validation.R`, `Rscript` kurulu değil) ve manuel Power BI Desktop `.pbix` ekran görüntüsü bu yerel ortamda **`ölçülmedi`**.
+- **GitHub Actions CI (`.github/workflows/ci.yml`):** Her push/PR'da `ruff`, birim/SQLite testleri ve canlı `postgres:16-alpine` ↔ SQLite 3.49 parite testi otomatik çalışır (**canlı CI'da geçti**: run `52343648744`).
+- **GitHub Pages (`.github/workflows/pages.yml`):** `dashboards/interactive_dashboard.html` ve grafik varlıklarını https://cenkckr.github.io/eticaret-ab-testi/ adresinde canlı yayınlar.
+- **Yerelde Ölçülmeyenler:** Yerel Docker PostgreSQL container testi (`Docker daemon kapalı` — ancak CI'da canlı `postgres:16-alpine` doğrulandı), R çapraz doğrulama betiği (`r_validation/ab_validation.R`, `Rscript` kurulu değil) ve manuel Power BI Desktop `.pbix` ekran görüntüsü bu yerel ortamda **`ölçülmedi`**.
 
 ---
 

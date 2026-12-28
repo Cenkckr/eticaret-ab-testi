@@ -49,3 +49,14 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
   - `pytest -v -m "not real_data and not postgres"` → `16 passed, 6 deselected in 1.46s`
   - `ruff check src tests` → `All checks passed!`
 - **Ölçülmeyenler (Yerel):** Canlı PostgreSQL 16 parite testi (Docker daemon kapalı, `psycopg` kurulu değil — GitHub Actions CI'da çalışacak), YAML `pyyaml` doğrulaması (`yaml` modülü `.venv` içinde kurulu değil), R çapraz doğrulaması (`Rscript` kurulu değil).
+
+## [2026-12-28 20:08] — GitHub Vitrini, Canlı PostgreSQL CI & GitHub Pages Yayını
+- **Durum:** Tamamlandı
+- **Kapsam:**
+  - Repo görünürlüğü `PUBLIC` olarak doğrulandı; About açıklaması, homepage URL (`https://cenkckr.github.io/eticaret-ab-testi/`), 12 GitHub topic eklendi, boş Wiki ve Projects sekmeleri kapatıldı.
+  - GitHub Pages `build_type=workflow` ile etkinleştirildi ve `pages.yml` dağıtımı tamamlandı.
+  - `README.md` dosyasına `Live Dashboard` rozeti ve doğrulanmış CI PostgreSQL 16 parite bilgisi eklendi.
+- **Doğrulama:**
+  - GitHub Actions CI (`52343648744`): `lint-and-unit` ✓, `postgres-parity` (`postgres:16-alpine` ↔ SQLite 3.49) ✓
+  - GitHub Pages (`52343879790`): `deploy` ✓ (`https://cenkckr.github.io/eticaret-ab-testi/`)
+- **Yerel Doğrulama:** `pytest -v` ve `ruff check src tests` aşağıda çalıştırıldı.

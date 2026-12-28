@@ -10,7 +10,7 @@
 ## 📝 Canlı Çalışma Notları (Active Workspace Log)
 *(Aktif görev yürütülürken buraya yazılır; görev doğrulanıp kapanınca aşağıdaki 4 satıra sıfırlanır)*
 
-- **Son Tamamlanan Görev:** CV/Portföy hazırlaştırma — gerçek veri regresyon testleri, PostgreSQL CI paritesi, GitHub Pages ve repo vitrin temizliği (2026-12-28 20:03)
-- **Son Güncelleme:** 2026-12-28 20:03
-- **Doğrulama Özeti:** `pytest -v` → `21 passed, 1 deselected`; `pytest -v -m "not real_data and not postgres"` → `16 passed, 6 deselected`; `ruff check src tests` → `All checks passed!`; `test_postgres_parity` yerelde `ölçülmedi` (Docker kapalı / `psycopg` kurulu değil).
+- **Son Tamamlanan Görev:** GitHub vitrini, canlı PostgreSQL CI ve GitHub Pages yayını (2026-12-28 20:08)
+- **Son Güncelleme:** 2026-12-28 20:08
+- **Doğrulama Özeti:** CI run `52343648744` (`lint-and-unit` + `postgres-parity`) `success`; Pages run `52343879790` `success`; `pytest -v` ve `ruff` temiz.
 - **Durum:** Hazır / Temiz
